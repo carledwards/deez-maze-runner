@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maze Runner</title>
+<meta name="description" content="Run, jump and dodge along a floating course, seen from a drone behind you.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+    background: #0b0e16; color: #a5aabc; overflow: hidden;
+    font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  main { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; touch-action: none; }
+  canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #status { position: absolute; padding: 1em; text-align: center; }
+  #status[hidden] { display: none; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 6px 14px; }
+  a { color: #ffd048; }
+  .touch { display: none; }
+  @media (pointer: coarse) { .touch { display: revert; } .keys { display: none; } }
+  #sizes button { font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 4px; padding: 0 7px; cursor: pointer; }
+  #sizes button:hover { color: #ebebe1; }
+  #sizes button[aria-pressed=true] { color: #ffd048; border-color: #39435c; }
+  /* Phone controls float over the picture: buttons in one corner, and a stick
+     in the other that jumps to wherever the thumb lands. .swap trades the sides. */
+  .pad, #stick, #swap { display: none; }
+  @media (pointer: coarse) {
+    footer { display: none; } /* a link near the buttons gets hit by accident */
+    .pad {
+      display: flex; flex-direction: column; align-items: center; gap: 18px; position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom)); left: calc(16px + env(safe-area-inset-left));
+      pointer-events: none;
+    }
+    .swap .pad { left: auto; right: calc(16px + env(safe-area-inset-right)); }
+    .resting #swap, #stick { display: block; }
+    #stick:not(.on) { opacity: 0.8; } /* waiting, but plainly still there */
+  }
+  .pad button, #swap {
+    font: inherit; color: #f4f4ec; background: #141b2b99; border: 2px solid #ffffff59; border-radius: 50%;
+    padding: 0; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .pad button { position: relative; pointer-events: auto; width: 74px; height: 74px; }
+  .pad .jump { width: 108px; height: 108px; font-size: 17px; font-weight: bold; }
+  .pad button.on { background: #ffd048b3; color: #141b2b; }
+  /* A near miss still counts. */
+  .pad button::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+  .pad .jump::after { inset: -9px -16px -22px; }
+  #swap {
+    position: fixed; left: 50%; margin-left: -26px; width: 52px; height: 52px; font-size: 22px;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  #stick {
+    position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+    font-size: 12px; font-weight: bold; color: #ffffffb3; text-shadow: 0 1px 2px #000;
+  }
+  #stick .ring, #stick .knob { position: absolute; border-radius: 50%; }
+  #stick .ring { inset: -58px; border: 2px solid #ffffff73; background: #141b2b33; }
+  #stick .knob { inset: -20px; background: #ffffff59; }
+  #stick span { position: absolute; width: 80px; left: -40px; text-align: center; }
+  #stick .up { top: -80px; } #stick .down { top: 63px; }
+  #stick.turbo .ring { border-color: #ffb030; } #stick.turbo .up { color: #ffd048; }
+  #stick.slow .ring { border-color: #58c8ff; } #stick.slow .down { color: #8adcff; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="screen" data-grid="50 16 150 50" data-flags="seed" data-swipe></canvas>
+  <div id="status">loading…</div>
+</main>
+<nav class="pad" aria-label="Controls">
+  <button data-key="f">throw</button>
+  <button data-key="Tap" class="jump">jump</button>
+</nav>
+<div id="stick" aria-hidden="true"><div class="ring"></div><div class="knob"></div><span class="up">turbo</span><span class="down">slow</span></div>
+<button id="swap" aria-label="Swap the controls left and right">⇄</button>
+<footer>
+  <span class="keys">Best with a keyboard: arrows, space and F</span>
+  <span class="keys" id="sizes" role="group" aria-label="Screen size">
+    <button data-size="80x24" aria-pressed="false">80x24</button>
+    <button data-size="100x30" aria-pressed="true">100x30</button>
+    <button data-size="120x40" aria-pressed="false">120x40</button>
+    <button data-size="max" aria-pressed="false">Max</button>
+  </span>
+  <span>Also runs in your terminal: <a href="https://github.com/carledwards/funz-stuff-maze-runner">source on GitHub</a></span>
+</footer>
+<script src="wasm_exec.js"></script>
+<script src="term.js"></script>
+</body>
+</html>
